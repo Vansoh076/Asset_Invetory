@@ -1,0 +1,202 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col d-flex justify-content-between align-items-center">
+        <h2 class="fw-bold"><i class="bi bi-speedometer2 me-2"></i>Asset Dashboard</h2>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-5">
+    <div class="card-header bg-dark text-white fw-bold py-3">
+        <i class="bi bi-person-badge me-2"></i>My Assigned Assets ({{ personal_assets|length }})
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="ps-4">Asset Name</th>
+                        <th>Serial Number</th>
+                        <th>Category</th>
+                        <th>Location</th>
+                        <th class="text-end pe-4">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if personal_assets %}
+                    {% for asset in personal_assets %}
+                    <tr>
+                        <td class="ps-4">
+                            <div class="fw-bold text-dark">{{ asset.asset_name }}</div>
+                        </td>
+                        <td><code>{{ asset.serial_number }}</code></td>
+                        <td>
+                            <span class="badge bg-secondary-subtle text-secondary border">
+                                {{ asset.category_name or 'Uncategorized' }}
+                            </span>
+                        </td>
+                        <td><small class="text-muted">{{ asset.location_name or '---' }}</small></td>
+                        <td class="text-end pe-4">
+                            <form action="{{ url_for('unassign_asset', asset_id=asset.asset_id) }}" method="POST"
+                                onsubmit="return confirm('Return this asset back to the available inventory?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-box-arrow-left me-1"></i> Return Item
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center py-4 text-muted">
+                            <i class="bi bi-check-circle fs-4 d-block mb-2 text-success"></i>
+                            You currently have no company assets assigned to your name.
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body bg-light rounded shadow-sm p-3">
+        <form method="GET" action="{{ url_for('home') }}" class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label small fw-bold text-muted">Search Asset Name</label>
+                <input type="text" name="search_name" value="{{ request.args.get('search_name', '') }}"
+                    class="form-control form-control-sm" placeholder="e.g. ThinkPad">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-bold text-muted">Serial Number</label>
+                <input type="text" name="search_serial" value="{{ request.args.get('search_serial', '') }}"
+                    class="form-control form-control-sm" placeholder="e.g. SN-99A...">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-bold text-muted">Category</label>
+                <select name="filter_category" class="form-select form-select-sm">
+                    <option value="">All Categories</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat.category_id }}" {% if
+                        request.args.get('filter_category')==cat.category_id|string %}selected{% endif %}>{{
+                        cat.category_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-bold text-muted">Location</label>
+                <select name="filter_location" class="form-select form-select-sm">
+                    <option value="">All Locations</option>
+                    {% for loc in locations %}
+                    <option value="{{ loc.location_id }}" {% if
+                        request.args.get('filter_location')==loc.location_id|string %}selected{% endif %}>{{
+                        loc.location_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-bold text-muted">Status</label>
+                <select name="filter_status" class="form-select form-select-sm">
+                    <option value="">All Statuses</option>
+                    {% for stat in statuses %}
+                    <option value="{{ stat.status_id }}" {% if request.args.get('filter_status')==stat.status_id|string
+                        %}selected{% endif %}>{{ stat.label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-1 d-flex gap-1">
+                <button type="submit" class="btn btn-sm btn-dark w-100" title="Apply Filters"><i
+                        class="bi bi-filter"></i></button>
+                <a href="{{ url_for('home') }}" class="btn btn-sm btn-outline-secondary w-100" title="Clear All"><i
+                        class="bi bi-arrow-counterclockwise"></i></a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="ps-4">Asset Name</th>
+                        <th>Serial Number</th>
+                        <th>Category</th>
+                        <th>Location</th>
+                        <th>Status</th>
+                        <th class="text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if assets %}
+                    {% for asset in assets %}
+                    <tr>
+                        <td class="ps-4">
+                            <div class="fw-bold text-dark">{{ asset.asset_name }}</div>
+                        </td>
+                        <td><code>{{ asset.serial_number }}</code></td>
+                        <td>
+                            <span class="badge bg-secondary-subtle text-secondary border">
+                                {{ asset.category_name or 'Uncategorized' }}
+                            </span>
+                        </td>
+                        <td><small class="text-muted">{{ asset.location_name or '---' }}</small></td>
+                        <td>
+                            {% if asset.status_label == 'Available' %}
+                            <span class="badge bg-success-subtle text-success">Available</span>
+                            {% elif asset.status_label == 'Assigned' %}
+                            {% if asset.assigned_to_user_id == session['user_id'] %}
+                            <span class="badge bg-warning text-dark"><i
+                                    class="bi bi-person-check-fill me-1"></i>Assigned to You</span>
+                            {% else %}
+                            <span class="badge bg-warning-subtle text-warning">Assigned</span>
+                            {% endif %}
+                            {% else %}
+                            <span class="badge bg-danger-subtle text-danger">{{ asset.status_label or 'Unknown'
+                                }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end pe-4">
+                            {% if asset.status_label == 'Available' %}
+                            <form action="{{ url_for('assign_asset', asset_id=asset.asset_id) }}" method="POST"
+                                class="d-inline">
+                                <input type="hidden" name="assigned_to_user_id" value="{{ session['user_id'] }}">
+                                <button type="submit" class="btn btn-sm btn-outline-success" title="Claim Asset">
+                                    <i class="bi bi-person-plus-fill me-1"></i> Claim
+                                </button>
+                            </form>
+                            {% elif asset.status_label == 'Assigned' and asset.assigned_to_user_id == session['user_id']
+                            %}
+                            <form action="{{ url_for('unassign_asset', asset_id=asset.asset_id) }}" method="POST"
+                                class="d-inline"
+                                onsubmit="return confirm('Return this asset back to inventory pool?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Return Item">
+                                    <i class="bi bi-box-arrow-left me-1"></i> Return
+                                </button>
+                            </form>
+                            {% else %}
+                            <button class="btn btn-sm btn-light text-muted border" disabled title="Unavailable">
+                                <i class="bi bi-lock-fill"></i> Locked
+                            </button>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center py-4 text-muted">
+                            <i class="bi bi-info-circle d-block mb-2 fs-4 text-secondary"></i>
+                            No equipment found matching your selected search filters.
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% block title %}Edit {{asset.asset_name}}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white py-3 border-bottom">
+                <h4 class="mb-0 fw-bold text-primary"><i class="bi bi-plus-square me-2"></i>Edit Equipment</h4>
+            </div>
+            <div class="card-body p-4">
+                <form action="{{ url_for('edit_asset', asset_id=asset.asset_id) }}" method="POST">
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small">Asset Name</label>
+                            <input type="text" name="asset_name" class="form-control" placeholder="e.g. MacBook Pro 14"
+                                required value="{{ asset.asset_name }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small">Serial Number</label>
+                            <input type="text" name="serial_number" class="form-control"
+                                placeholder="Unique ID / Service Tag" required value="{{ asset.serial_number }}">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small">Category</label>
+                            <select name="category_id" class="form-select" required>
+                                {% if categories %}
+                                <option value="" selected disabled>Choose category...</option>
+                                {% for cat in categories %}
+                                <option value="{{ cat.category_id }}" {% if cat.category_id==asset.category_id
+                                    %}selected{% endif %}>{{ cat.category_name }}</option>
+                                {% endfor %}
+                                {% else %}
+                                <option value="" selected disabled>No categories available</option>
+                                {% endif %}
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small">Storage Location</label>
+                            <select name="location_id" class="form-select" required>
+                                {% if locations %}
+                                <option value="" selected disabled>Choose storage location...</option>
+                                {% for loc in locations %}
+                                <option value="{{ loc.location_id }}" {% if loc.location_id==asset.location_id
+                                    %}selected{% endif %}>{{ loc.location_name}}</option>
+                                {% endfor %}
+                                {% else %}
+                                <option value="Main Office">Main Office (Default)</option>
+                                <option value="Warehouse">Warehouse (Default)</option>
+                                {% endif %}
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small">Purchase Date</label>
+                            <input type="date" name="purchase_date" class="form-control" required
+                                value="{{ asset.purchase_date }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small">Warranty Expiry</label>
+                            <input type="date" name="warranty_expiry" class="form-control" required
+                                value="{{ asset.warranty_expiry }}">
+                        </div>
+
+                        <div class="col-md-6 self-align-center">
+                            <label class="form-label fw-bold small">Asset Status</label>
+                            <select name="status_id" class="form-select" required>
+                                {% if statuses %}
+                                <option value="" disabled {% if not asset or not asset.status_id %}selected{% endif %}>
+                                    Choose status...</option>
+                                {% for stat in statuses %}
+                                <option value="{{ stat.status_id }}" {% if asset and stat.status_id==asset.status_id
+                                    %}selected{% endif %}>
+                                    {{ stat.label }}
+                                </option>
+                                {% endfor %}
+                                {% else %}
+                                <option value="" selected disabled>No statuses available</option>
+                                {% endif %}
+                            </select>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label fw-bold small">Additional Notes</label>
+                            <textarea name="notes" class="form-control" rows="3"
+                                placeholder="Condition, specialized hardware, etc.">{{ asset.notes }}</textarea>
+                        </div>
+
+                        <div class="col-12 mt-4">
+                            <hr>
+                            <div class="d-flex justify-content-end gap-2">
+                                <a href="{{ url_for('home') }}" class="btn btn-light px-4">Cancel</a>
+                                <button type="submit" class="btn btn-primary px-4 shadow-sm">Save Asset</button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
